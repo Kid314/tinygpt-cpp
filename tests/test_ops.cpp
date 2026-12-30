@@ -102,6 +102,39 @@ void test_matmul() {
     std::printf("PASS: matmul (7 cases)\n");
 }
 
+void test_matmul2() {
+    // i-k-j 版本使用相同的手算与非方阵用例，确保循环换序没有改变结果。
+    ktorch::Tensor left(2, 3);
+    ktorch::Tensor right(3, 2);
+    left.data() = {1, 2, 3, 4, 5, 6};
+    right.data() = {7, 8, 9, 10, 11, 12};
+    const auto original_left = left.data();
+    const auto original_right = right.data();
+    auto result = ktorch::matmul2(left, right);
+    check_matrix(result, 2, 2, {58, 64, 139, 154},
+                 "matmul2 2x3 @ 3x2");
+    check(left.data() == original_left && right.data() == original_right,
+          "matmul2 preserves every input element");
+    result.at(0, 0) = -999;
+    check(left.data() == original_left && right.data() == original_right,
+          "matmul2 result does not alias either input");
+
+    ktorch::Tensor wide(3, 4);
+    wide.data() = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+    check_matrix(ktorch::matmul2(left, wide), 2, 4,
+                 {38, 44, 50, 56, 83, 98, 113, 128},
+                 "matmul2 2x3 @ 3x4");
+
+    bool threw = false;
+    try {
+        (void)ktorch::matmul2(left, left);
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    }
+    check(threw, "matmul2 incompatible inner dimensions throw invalid_argument");
+    std::printf("PASS: matmul2 (3 cases)\n");
+}
+
 }  // namespace
 
 int main() {
@@ -157,6 +190,7 @@ int main() {
         check(five.at(0, 0) == 5.0, "1x1 add");
 
         test_matmul();
+        test_matmul2();
         std::printf("PASS: ops\n");
         return 0;
     } catch (const std::exception& e) {

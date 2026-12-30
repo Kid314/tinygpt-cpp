@@ -107,3 +107,19 @@
 - 编译与运行退出码均为 0，未出现 `-Wall -Wextra` 警告。S5 的基础功能验收通过。
 - 本次只做每个规模一次测量，未做预热、重复统计、误差范围或计时外结果校验。因此这些数字是当前 i-j-k 实现的单次基线，不能单独作为稳定性能结论。
 - 当前状态：**S5 benchmark 已完成**。下一步是 S6，改用 i-k-j 循环后在相同编译参数和计时范围下重新测量，并与本节基线比较。
+
+## 2026-12-30 S6 i-k-j 循环顺序验收（追加，当前状态以此节为准）
+
+- 用户保留原来的 `matmul` i-j-k 实现，新增 `matmul2` i-k-j 实现。benchmark 使用同一组输入同时测量两个版本，保留了 S5 基线。
+- AI 在 `tests/test_ops.cpp` 中补充 `matmul2` 正式正确性测试，覆盖 `2x3 @ 3x2`、`2x3 @ 3x4`、输入不修改、结果不别名和内维不匹配异常。
+- 实际正确性命令：`powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Test tests/test_ops.cpp`。
+- 真实输出：`PASS: matmul (7 cases)`、`PASS: matmul2 (3 cases)`、`PASS: ops`，退出码 0，无编译警告。
+- 实际 Tensor 基线命令：`powershell -ExecutionPolicy Bypass -File scripts/build.ps1`。
+- 真实输出：`PASS: tensor`，退出码 0，无编译警告。
+- benchmark 编译命令：`g++ -std=c++17 -O2 -Wall -Wextra -Iinclude bench/bench_matmul.cpp src/ops.cpp src/tensor.cpp -o build/bench_matmul.exe`。
+- 同一轮 benchmark 输出：
+  - `64`：i-j-k `0.9865 ms`、`0.531463 GFLOPS`；i-k-j `1.4927 ms`、`0.351235 GFLOPS`；i-k-j / i-j-k 加速倍数 `0.6609x`。
+  - `256`：i-j-k `62.704 ms`、`0.535124 GFLOPS`；i-k-j `62.8172 ms`、`0.53416 GFLOPS`；i-k-j / i-j-k 加速倍数 `0.9982x`。
+  - `1024`：i-j-k `4262.46 ms`、`0.503813 GFLOPS`；i-k-j `4005.06 ms`、`0.536192 GFLOPS`；i-k-j / i-j-k 加速倍数 `1.0643x`，耗时减少约 `6.04%`。
+- 本轮每个版本和规模只测一次，未做预热和重复统计。小规模结果受测量噪声影响较大，`1024` 的结果更能体现当前机器上的访问顺序差异。
+- 当前状态：**S6 i-k-j 循环顺序已完成**。下一步进入 S7，先实现稳定 softmax。

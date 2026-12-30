@@ -8,7 +8,7 @@ build/
 *.dylib
 __pycache__/
 .venv/
-
+.claude
 # Local private notes / old material (never pushed)
 /docs/private/
 /docs/sessions/
