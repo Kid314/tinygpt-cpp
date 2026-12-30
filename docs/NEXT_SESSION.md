@@ -1,5 +1,11 @@
 # 下次继续学习：怎么开始
 
+## 当前状态（2026-12-30）
+
+- 已完成：S0～S6，包括 Tensor、add、i-j-k matmul、i-k-j matmul 和循环顺序 benchmark。
+- 下一步：S7 稳定 softmax。
+- `docs/PROGRESS.md` 的最新追加记录是进度依据。
+
 ## 0. 最简方式（能读本地文件的 AI）
 
 新开对话时选一句即可。

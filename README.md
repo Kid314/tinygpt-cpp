@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-学习进行中：M0 基础阶段，已完成二维 `Tensor`、逐元素 `add` 与 i-j-k `matmul`（S0–S4），下一步测量矩阵乘法耗时与 GFLOPS（S5）。
+学习进行中：M0 基础阶段，已完成二维 `Tensor`、逐元素 `add`、i-j-k / i-k-j `matmul` 与循环顺序 benchmark（S0–S6），下一步实现稳定 softmax（S7）。
 
 ## 路线
 
