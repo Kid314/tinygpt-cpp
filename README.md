@@ -47,3 +47,9 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -Compiler "<g++ 的�
 - `bench/`：性能实验（后续）
 
 项目按小步推进：一次只做一个能在 30 分钟内验收的改动，先手算再写代码，测试通过才进入下一步。
+
+## 许可证
+
+本仓库使用 [MITNA-1.0](LICENSE)（MIT + NO ANTHROPIC License），许可证标识为 `LicenseRef-MITNA-1.0`。
+它保留 MIT 风格的使用、修改和分发授权，同时排除 Anthropic 及许可证中定义的相关实体、服务和处理管线。
+该许可证是 source-available 自定义许可证，GitHub 可能将其显示为 `Other`，不属于 OSI 标准 Open Source 许可证。
