@@ -95,3 +95,15 @@
 - **S4 matmul 已完成**：i-j-k 三重循环、手算与非方阵验收通过，类型警告已消除。
 - **下一步为 S5 benchmark（未开始）**：由用户编写 `bench/bench_matmul.cpp`，测量 64/256 方阵耗时与 GFLOPS，记录机器与真实数字；本次未运行 benchmark。
 - 接续说明与 README 已同步；目标和计划的范围未改变。公开代码、测试与文档纳入本步提交，私有会话记录仅留本地。
+
+## 2026-12-30 S5 benchmark 验收（追加，当前状态以此节为准）
+
+- 用户已实现 `bench/bench_matmul.cpp`，输入准备放在计时区间外，计时区间包含 `ktorch::matmul` 调用和结果 Tensor 分配，GFLOPS 按 `2*n^3 / seconds / 1e9` 计算。
+- AI 验收命令：`g++ -std=c++17 -O2 -Wall -Wextra -Iinclude bench/bench_matmul.cpp src/ops.cpp src/tensor.cpp -o build/bench_matmul.exe`。
+- 编译器：GCC 16.2.0（MinGW-W64 UCRT）；机器：AMD Ryzen 5 5600X 6-Core Processor；系统：Windows 10 专业版。
+- 实际运行输出：
+  - `size:64`，`spend time:1.0591ms`，`GFLOPS:0.495032`。
+  - `size:256`，`spend time:64.2419ms`，`GFLOPS:0.522314`。
+- 编译与运行退出码均为 0，未出现 `-Wall -Wextra` 警告。S5 的基础功能验收通过。
+- 本次只做每个规模一次测量，未做预热、重复统计、误差范围或计时外结果校验。因此这些数字是当前 i-j-k 实现的单次基线，不能单独作为稳定性能结论。
+- 当前状态：**S5 benchmark 已完成**。下一步是 S6，改用 i-k-j 循环后在相同编译参数和计时范围下重新测量，并与本节基线比较。
